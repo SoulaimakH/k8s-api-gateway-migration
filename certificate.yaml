@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: domain1-ssl
+  namespace: nginx-gateway          # must match where the Gateway looks for the secret
+spec:
+  secretName: domain1-ssl     # matches your certificateRefs.name
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - getwaytest.servepics.com

@@ -1,0 +1,18 @@
+apiVersion: gateway.nginx.org/v1alpha1
+kind: SnippetsFilter
+metadata:
+  name: block-non-browsers
+  namespace: site-apps
+spec:
+  snippets:
+    - context: http
+      value: |
+        map $http_user_agent $blocked_agent {
+          default 1;
+          "~*(Mozilla|Chrome|Safari|Firefox|Edge|OPR)" 0;
+        }
+    - context: http.server
+      value: |
+        if ($blocked_agent) {
+          return 403;
+        }

@@ -1,0 +1,60 @@
+#install crds gateway-api
+kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.0/standard-install.yaml
+
+#checks
+kubectl get crds | grep gateway
+kubectl get gatewayclass
+kubectl get gateway
+kubectl get httproute
+
+#install ngonx fabric 
+helm install ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric \
+  --namespace nginx-gateway \
+  --create-namespace \
+  --version 2.4.2 \
+  --wait
+
+#upgrade 
+helm upgrade ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric \
+  --namespace nginx-gateway \
+  --version 2.4.2 \
+  --set nginx.service.type=LoadBalancer \
+  --set nginx.service.loadBalancerIP=193.122.75.2 \
+  --wait
+
+helm upgrade ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric \
+  --namespace nginx-gateway \
+  --version 2.4.2 \
+  --values current-values.yaml \
+  --wait
+
+#how to upgrade 
+
+https://docs.nginx.com/nginx-gateway-fabric/install/upgrade-version/#upgrade-from-v1x-to-v2x
+
+#confirm depolyemnt 
+kubectl get all -n nginx-gateway vs  kubectl get all -n ingress-nginx
+
+#checks
+kubectl -n nginx-gateway logs -l app.kubernetes.io/instance=nginx-gateway-fabric
+kubectl -n nginx-gateway logs -l app.kubernetes.io/instance=ngf
+
+kubectl apply -f clusterissuer.yaml
+kubectl describe clusterissuer letsencrypt-prod
+
+kubectl apply -f gateway.yaml
+
+gateway.yaml
+
+kubectl apply -f gateway.yaml
+kubectl apply -f certificate.yaml
+
+kubectl apply -f snippetsfilter.yaml
+kubectl describe snippetsfilter block-non-browsers -n site-apps
+
+kubectl apply -f ratelimitpolicy.yaml
+kubectl describe ratelimitpolicy rate-limit -n site-apps
+
+ kubectl apply -f httproute.yaml
+curl -s -I https://getwaytest.servepics.com | grep -i "content-security-policy"
+
